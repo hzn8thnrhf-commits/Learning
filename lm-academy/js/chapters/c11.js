@@ -3,7 +3,7 @@
   const { bars, flow, stats, recap, num } = window.SLIP.kit;
   const RATE = [12, 20, 0];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "law", part: "LM2",
     title: "Law, consumers and tax",
     blurb: "Compulsory insurance, statutory protection for consumers and third parties, insurance premium tax, and individual accountability.",

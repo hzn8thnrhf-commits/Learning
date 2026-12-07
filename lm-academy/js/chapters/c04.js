@@ -23,7 +23,7 @@
     edges: [["p", "c"], ["c", "s"], ["s", "l"], ["l", "x"], ["x", "h"], ["h", "p"]]
   });
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "cycle", part: "LM1",
     title: "The insurance cycle",
     blurb: "Why insurance prices rise and fall in cycles, what turns a soft market hard, and what underwriting discipline requires.",

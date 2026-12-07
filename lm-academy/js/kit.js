@@ -1,7 +1,8 @@
 /* The Slip — drawing kit. Small functions that turn numbers into pictures.
    Every scene in a chapter is built from these, so the whole course shares one visual language:
    blue (c1) is "ours / kept", amber (c2) is "theirs / ceded", teal (c3) a third party, red a loss. */
-window.SLIP = window.SLIP || { chapters: [] };
+window.SLIP = window.SLIP || {};
+window.SLIP.lib = window.SLIP.lib || [];
 (() => {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const num = (v, d = 1) => (+(+v).toFixed(d)).toLocaleString("en-GB");
@@ -160,5 +161,12 @@ window.SLIP = window.SLIP || { chapters: [] };
 
   /* a question to ask, with what a good answer sounds like and what to ask next if you do not get one */
   const qa = (x, tag) => `<div class="qa">${tag ? `<p class="eyebrow">${esc(tag)}</p>` : ""}<p class="qa-q">${esc(x.q)}</p><p><span>A good answer</span>${esc(x.good)}</p><p><span>If not, ask</span>${esc(x.next)}</p></div>`;
-  window.SLIP.kit = { esc, num, money, pct, signed, stats, bars, wfall, cols, plot, flow, recap, big, qa };
+  /* text with **bold** and *italic*, and paragraphs split on blank lines */
+  const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g, "$1<em>$2</em>");
+  const paras = (t) => String(t).split(/\n\n+/).map((p) => `<p>${fmt(p)}</p>`).join("");
+  /* a small table: header row, then rows of cells; a cell may be [text, tone] */
+  const table = (head, rows, o = {}) => `<div class="k-table${o.cls ? " " + o.cls : ""}"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr${r.hot ? ' class="hot"' : ""}>${(r.cells || r).map((c) => (Array.isArray(c) ? `<td class="t-${c[1]}">${esc(c[0])}</td>` : `<td>${esc(c)}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
+  /* a numbered list of stages, each with a title, a line and a detail; o.hot picks one out */
+  const ladder = (rows, o = {}) => `<ol class="k-ladder">${rows.map((r, i) => `<li${i === o.hot ? ' class="hot"' : ""}><b>${fmt(r[0])}</b>${r[1] ? `<span>${fmt(r[1])}</span>` : ""}${r[2] ? `<em>${fmt(r[2])}</em>` : ""}</li>`).join("")}</ol>`;
+  window.SLIP.kit = { esc, num, money, pct, signed, stats, bars, wfall, cols, plot, flow, recap, big, qa, fmt, paras, table, ladder };
 })();

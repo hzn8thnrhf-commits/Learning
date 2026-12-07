@@ -14,7 +14,7 @@
     ["Fronting", "One licensed insurer issues every policy and keeps a little. The rest passes to reinsurers behind it. One name on the paper, several capital providers behind."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "mga", part: "MGA",
     title: "The MGA and its carriers",
     blurb: "The MGA model, the divergence between its interests and its carriers’, the mechanisms that align them, and the structuring of capacity.",
@@ -49,7 +49,7 @@
           ["It is shared between the MGA and the carriers.", "Only if the MGA has agreed to take a share of risk, which is unusual and needs capital and licences of its own."]
         ],
           a: 1,
-          why: "The MGA decided to write the risk; the carriers bear the result. Everything else in this part follows from that separation between the decision and its consequences."
+          why: "The MGA decided to write the risk; the carriers bear the result. Much of the rest of the course follows from that separation between the decision and its consequences."
         }
       },
       {

@@ -10,7 +10,7 @@
     ["Financial", "Applies policy terms, deductibles, limits and reinsurance to turn damage into the insurer’s own loss."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "exposure", part: "LM3",
     title: "Exposure and accumulation",
     blurb: "Accumulation, catastrophe modelling, the effect of reinsurance on net exposure, and the limits of models.",

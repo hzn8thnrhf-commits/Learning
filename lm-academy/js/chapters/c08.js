@@ -12,7 +12,7 @@
   const row = (label, arr, total) => ({ label, right: pct(total, 1), segs: arr.map((x, i) => [x, TONES[i], `${num(x, 1)}%`]) });
   const lineCtl = (k, label) => ({ k, label, min: 0, max: 50, step: 2.5, fmt: (x) => pct(x, 1) });
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "broking", part: "LM1",
     title: "Brokers and underwriters at work",
     blurb: "The law of agency, the underwriter’s decisions, and the arithmetic of written and signed lines.",

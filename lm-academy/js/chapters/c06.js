@@ -13,7 +13,7 @@
     edges: [["pra", "ins"], ["fca", "ll"], ["pra", "ll"], ["fca", "ins"], ["ll", "br"]]
   });
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "regulation", part: "LM1",
     title: "Regulators and protection",
     blurb: "The UK’s regulators and their objectives, authorisation, Lloyd’s own governance, and the protection available to policyholders.",

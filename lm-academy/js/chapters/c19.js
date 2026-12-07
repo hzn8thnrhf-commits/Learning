@@ -10,7 +10,7 @@
   ];
   const zone = (x) => (x <= 40 ? 0 : x <= 80 ? 1 : x < 200 ? 2 : 3);
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "appetite", part: "LM3",
     title: "Risk appetite",
     blurb: "How a board decides the risk it will bear, and how that decision travels from a sentence in a board paper to a limit on an underwriter’s desk.",

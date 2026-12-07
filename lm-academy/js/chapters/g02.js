@@ -31,7 +31,7 @@
     ["Carriers", { q: "What would each of you need to see to increase your line?", good: "Specific conditions: a loss ratio, data quality, a class mix, an audit result.", next: "If we met them by the next review, how much more would you write?" }]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "panel", part: "START",
     title: "Your panel",
     blurb: "A company market with first refusal, two syndicates and Lloyd’s consortia: how risks are shared, why selection matters, which limit stops you first, and why each binder has its own result.",

@@ -282,7 +282,7 @@
         K("Profit commission", "A binder pays 20% profit commission on the carrier’s profit, after a deficit brought forward.", "What is due, and what if the loss ratio rises to 62%?",
           "Profit: £100m − £58m − £25m − £5m = £12m. Less the £3m deficit: £9m. At 20%, profit commission is £1.8m.\n\nAt 62%: profit £8m, less £3m, leaves £5m, so £1.0m. Each point of loss ratio is worth £0.2m of profit commission.",
           [["Premium", "£100m"], ["Loss ratio", "58%"], ["Commission", "25%"], ["Carrier costs", "5%"], ["Deficit", "£3m"], ["PC share", "20%"]]),
-        K("Resilience", "The company market, which provides half your capacity and holds first refusal, announces a strategic review.", "What should the MGA prepare?",
+        K("Resilience", "The company market, your largest carrier and the holder of first refusal, announces a strategic review.", "What should the MGA prepare?",
           "A plan for losing it: which syndicates or consortium members could take more, within what limits; what new capacity would cost in commission and terms; how long it would take; notice periods and run-off; and the effect on commission and profit commission.\n\nAlso plan what to tell brokers.")
       ],
       local: ["Each binder’s profit commission terms and deficit position.", "Notice periods and termination terms for each carrier."],

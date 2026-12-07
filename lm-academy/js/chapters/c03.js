@@ -12,7 +12,7 @@
     edges: [["l", "m"], ["l", "n"], ["l", "a"]]
   });
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "classes", part: "LM1",
     title: "What London insures",
     blurb: "The classes of business written in London, the distinction between first-party and third-party cover, and the purpose of reinsurance.",

@@ -3,7 +3,7 @@
   const { bars, flow, stats, recap, money, pct } = window.SLIP.kit;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "claims", part: "LM2",
     title: "Claims",
     blurb: "How claims are notified, agreed and measured, which policy responds, and the regulatory standards that apply.",

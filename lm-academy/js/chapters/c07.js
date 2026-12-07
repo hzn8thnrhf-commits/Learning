@@ -2,7 +2,7 @@
 (() => {
   const { bars, flow, stats, recap, pct } = window.SLIP.kit;
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "controls", part: "LM1",
     title: "Sanctions, data and financial crime",
     blurb: "The legal controls on whom a firm may deal with, whose data it holds and whose money it handles.",

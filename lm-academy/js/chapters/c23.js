@@ -5,7 +5,7 @@
   const BOOKS = [[58, 62, 60, 57, 63, 61, 59, 60, 62, 58], [35, 48, 110, 40, 52, 38, 95, 45, 42, 95]];
   const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length); };
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "statistics", part: "LM3",
     title: "Statistics for underwriters",
     blurb: "Frequency and severity, averages and dispersion, probability and independence, and the limits of what a claims record can show.",

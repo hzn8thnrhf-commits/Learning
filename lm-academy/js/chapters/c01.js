@@ -10,7 +10,7 @@
   };
   const tick = (items) => `<ul class="k-check">${items.map(([ok, t]) => `<li class="${ok ? "y" : "n"}">${t}</li>`).join("")}</ul>`;
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "risk", part: "LM1",
     title: "Risk and insurance",
     blurb: "What risk is, which risks can be insured, and why a large pool of independent risks is more predictable than any one of them.",

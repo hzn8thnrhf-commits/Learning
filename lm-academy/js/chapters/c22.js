@@ -3,7 +3,7 @@
   const { bars, flow, stats, recap, wfall, money, pct, num } = window.SLIP.kit;
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "accounts", part: "LM3",
     title: "Reading the accounts",
     blurb: "The primary financial statements, earned premium, reserve movements, and the ratios by which insurers are judged.",

@@ -6,7 +6,7 @@
     return { n, line, each: (line / 100) * v.size, capped: cap < v.line, segs: Array.from({ length: n }, (_, i) => [i === n - 1 ? 100 - line * (n - 1) : line, i % 2 ? "soft1" : "c1", n <= 10 ? pct(line, 1) : ""]) };
   };
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "market", part: "LM1",
     title: "Who is in the market",
     blurb: "The subscription market, the structure of Lloyd’s and the company market, and the intermediaries that connect them to clients.",
@@ -102,7 +102,7 @@
           "Around the end of 2026."
         ],
           a: 2,
-          why: "The year is kept open for three years so claims can develop before the result is struck. LM2 explains how it is finally closed."
+          why: "The year is kept open for three years so claims can develop before the result is struck. Chapter 5.3 explains how it is finally closed, by reinsurance to close."
         }
       },
       {

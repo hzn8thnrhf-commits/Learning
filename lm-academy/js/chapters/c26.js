@@ -8,7 +8,7 @@
     ["Delegation", "Authority to accept risks is given to a coverholder or MGA who already has the clients."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "distribution", part: "LM3",
     title: "Writing and distributing business",
     blurb: "The ways of participating in a risk, the control of underwriting authority, distribution channels, and the economics of delegation.",

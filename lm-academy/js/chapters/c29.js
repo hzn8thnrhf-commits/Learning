@@ -4,7 +4,7 @@
   const YRS = [[2022, 50], [2023, 95], [2024, 55]];
   const comm = (lr) => Math.max(20, Math.min(30, 30 - (lr - 50) * 0.5));
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "mgacarriers", part: "MGA",
     title: "Reporting, renewal and resilience",
     blurb: "Reporting to carriers, review and audit, fair value, the renewal of capacity, and the run-off of a terminated binder.",
@@ -112,7 +112,7 @@
         goal: {
           say: "Find the loss ratio at which the MGA itself only breaks even.",
           test: (v) => v.lr === 68,
-          done: "68%. Recall that the carrier breaks even at about 70%. The scale has been set so the MGA starts losing money just before its carrier does. That is not an accident; it is the design."
+          done: "68%. The carrier breaks even at about 70%. The scale has been set so the MGA starts losing money just before its carrier does. That is not an accident; it is the design."
         }
       },
       {

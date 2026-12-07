@@ -105,7 +105,7 @@
   const QT = [["uw", "Underwriting"], ["em", "Exposure"], ["cr", "Reserving"], ["fpa", "FP&A"], ["gov", "Governance"], ["cap", "Carriers"], ["inv", "Investors"], ["clm", "Claims"]];
   const teamQs = (i) => { const t = ((window.SLIP_REF || {}).teams || []).find((x) => x.id === QT[i][0]); return t ? `<div class="qa-set">${t.questions.slice(0, 2).map((x) => qa(x)).join("")}</div>` : ""; };
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "mgamap", part: "START",
     title: "How an MGA works",
     blurb: "The whole business on one page: who owns what, what each team needs from the others, and how risk, money, data and decisions move between them.",

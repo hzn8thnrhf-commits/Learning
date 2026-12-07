@@ -8,7 +8,7 @@
     ["Under-priced and growing", "The danger quadrant. Something is too cheap and brokers have noticed. Left alone, it becomes the largest part of the book and then the reason a carrier leaves."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "mgabook", part: "MGA",
     title: "Managing the book across carriers",
     blurb: "Portfolio analysis by segment, the steering of mix, the operation of several carriers’ limits at once, and the fair allocation of risks.",

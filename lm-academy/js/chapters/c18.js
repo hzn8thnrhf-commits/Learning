@@ -2,7 +2,7 @@
 (() => {
   const { bars, flow, stats, recap, money } = window.SLIP.kit;
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "wording", part: "LM3",
     title: "Contracts and wordings",
     blurb: "The parties to the contract, the drafting of wordings and the dangers of amendment, and the principles of interpretation.",
@@ -72,7 +72,7 @@
       },
       {
         h: "Rights of third parties",
-        say: "Two statutes confer rights on persons who are not party to the contract.\n\nThe **Contracts (Rights of Third Parties) Act 1999** enables a third party to enforce a term intended to benefit them; as noted in LM2, it is commonly excluded. The **Third Parties (Rights against Insurers) Act 2010** cannot be excluded. Where an insured incurs a liability to a third party and becomes **insolvent**, the insured’s rights against its liability insurer in respect of that liability are transferred to the third party, who may proceed against the insurer directly.",
+        say: "Two statutes confer rights on persons who are not party to the contract.\n\nThe **Contracts (Rights of Third Parties) Act 1999** enables a third party to enforce a term intended to benefit them, though London Market wordings commonly exclude it. The **Third Parties (Rights against Insurers) Act 2010** cannot be excluded. Where an insured incurs a liability to a third party and becomes **insolvent**, the insured’s rights against its liability insurer in respect of that liability are transferred to the third party, who may proceed against the insurer directly.",
         scene: () => flow({
           h: 170,
           nodes: [

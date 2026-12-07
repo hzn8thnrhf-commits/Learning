@@ -9,7 +9,7 @@
     ["Consortium", "Several insurers pool capacity and let **one of them** underwrite for the group under a single stamp, usually for a specialist class."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "delegated", part: "LM2",
     title: "Delegated underwriting",
     blurb: "Why and how insurers delegate underwriting authority, the forms it takes, and the controls they retain.",
