@@ -13,7 +13,8 @@
     ["Marine", "Cargo sitting in one port or warehouse at the same time; ships in one war zone."],
     ["Aerospace", "Aircraft at one airport or in one country; a defect common to one aircraft type or one component."],
     ["Political, violence and credit", "One government’s actions, one buyer or borrower on many policies, one sector in a recession."],
-    ["Specialty", "One pandemic cancelling many events; one software or cloud provider failing for many cyber clients; one supplier in many recalls."]
+    ["Specialty", "One pandemic cancelling many events; one software or cloud provider failing for many cyber clients; one supplier in many recalls."],
+    ["Alternative risk transfer", "A parametric hurricane cover paying in the same storm as the property book; covers on several clients’ past reserves hit by the same claims inflation; several deals relying on one counterparty’s collateral."]
   ];
   SL.chapter({
     id: "accumulate", part: "3", num: "3.1", teams: ["EM", "UW", "GOV"],

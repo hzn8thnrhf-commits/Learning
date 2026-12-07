@@ -255,27 +255,6 @@
       local: ["How obligor limits are set and approved, and by whom.", "How recoveries appear in our MI and reserves."]
     },
     {
-      id: "structured", name: "Structured products", family: "Political, violence and credit",
-      line: "In London usually credit and political risk cover for banks and lenders on financing deals. Confirm what it means at your MGA.",
-      covers: "Non-payment insurance protecting lenders against borrowers’ default (commercial and political), on trade, project or corporate loans; sometimes structured to give banks capital relief.",
-      priced: "Rate on the insured loan by tenor, borrower quality and country, close to the loan’s own credit margin.",
-      drivers: "Borrower defaults, often tied to commodity prices, the credit cycle, fraud or a country’s crisis.",
-      exposure: "Limits per obligor, country and sector, managed like a bank’s credit portfolio.",
-      tail: "Long: loans run for years, then waiting periods and recoveries.",
-      watch: [
-        "Premium is often paid over the life of the loan, so written premium understates the risk taken today.",
-        "Banks’ capital relief depends on the wording (for example unconditional payment), so wording risk is real.",
-        "The same obligor or country can sit in the credit, political risk and structured books at once."
-      ],
-      questions: [
-        { q: "How does our premium compare with the bank’s own margin on the loan?", good: "A deal-by-deal comparison of our rate with the loan margin, with reasons for gaps.", next: "On which deals are we taking risk for less than the bank keeps?" },
-        { q: "Do any obligors appear in more than one of our books?", good: "A combined obligor list across structured, credit and political risk, by carrier.", next: "Who checks that list, and how often?" }
-      ],
-      flags: ["Banks keeping little or none of the risk.", "Commodity traders without strong collateral.", "Wordings drafted for capital relief that weaken insurers’ defences."],
-      market: { asOf: "2026", text: "Capacity growing, according to WTW’s 2026 survey of credit and political risk insurers.", src: "WTW, 2026" },
-      local: ["What “structured products” covers at our MGA, and which carriers write it.", "How obligor exposure is combined across our credit, political risk and structured books."]
-    },
-    {
       id: "contingency", name: "Contingency", family: "Specialty",
       line: "Event cancellation, non-appearance and other covers where an event’s failure costs money.",
       covers: "Cancellation, postponement or abandonment of concerts, sport and conferences; non-appearance of key people; weather and prize indemnity.",
@@ -340,6 +319,28 @@
       loss: { text: "NotPetya (2017) spread worldwide in hours; Merck’s $1.4bn claim under its property policies was disputed as a war loss, lost by the insurers in the New Jersey courts, and settled in 2024. The July 2024 CrowdStrike outage cost the cyber market an estimated $0.4bn–1.5bn (CyberCube): one vendor, many insureds.", src: "CyberCube, July 2024; court reports" },
       market: { asOf: "2026", text: "Soft, but the cuts are smaller. Swiss Re puts rates about 5% down in 2026, after 13% in 2025, and Lloyd’s market rate adequacy for cyber was reported as “marginal” in Q2 2026.", src: "Swiss Re; Lockton, Q2 2026" },
       local: ["Which systemic scenarios exposure management runs, and how often.", "How much is ceded by quota share, and at what commission."]
+    },
+    {
+      id: "structured", name: "Structured products", family: "Alternative risk transfer",
+      line: "Bespoke, often multi-year deals that combine insurance with financing, built around a client’s balance sheet, capital or cash flow.",
+      covers: "Multi-year and aggregate covers with experience accounts; loss portfolio transfers and adverse development covers on past years’ reserves; parametric covers that pay when a measured trigger is hit; reinsurance behind captives and fronted programmes; sometimes covers designed to relieve the buyer’s capital.",
+      priced: "Deal by deal: the expected losses, discounted for the years the premium is held, plus a margin for the risk actually transferred, less any profit handed back to the buyer. Parametric covers are priced from a model of the trigger.",
+      drivers: "Depends on the structure: the client’s own losses running above plan, old reserves deteriorating, a catastrophe hitting a parametric trigger, or a captive or reinsurer behind a fronted deal failing to pay.",
+      exposure: "An aggregate limit per deal, often across several years; loss corridors and caps; collateral or funds withheld from counterparties; parametric triggers mapped against the property catastrophe book.",
+      tail: "Varies: parametric pays within weeks; aggregate covers pay once the buyer’s retention is used up; covers on past years’ reserves run for many years.",
+      watch: [
+        "Risk transfer: a deal that does not transfer enough insurance risk is accounted for as a deposit, not as premium and claims.",
+        "Experience accounts and profit shares hand part of the premium back when claims are low, so the expected refund belongs in the forecast.",
+        "A few large, multi-year deals can make the year. Judge them over the whole term and on a discounted basis: a loss ratio near 100% can still make money when the premium is held for years."
+      ],
+      questions: [
+        { q: "How was risk transfer tested on our largest structured deals, and who signed it off?", good: "A documented test for each deal, agreed with the carriers’ actuaries and auditors before binding, with the result on file.", next: "Which deals came closest to failing, and how would they be accounted for if they did?" },
+        { q: "How much premium do we expect to hand back through experience accounts and profit shares?", good: "A deal-by-deal estimate at current claims experience, accrued in the carriers’ figures, with a clear rule on whether our commission is earned before or after refunds.", next: "What happens to our commission if a deal is commuted early?" }
+      ],
+      flags: ["Side agreements outside the main contract that change who bears the loss.", "A deal that improves the buyer’s reported results or capital far more than it changes its risk.", "Terms under which neither side can lose much: the deal is financing, not insurance."],
+      loss: { text: "In December 2000 and March 2001 AIG wrote two reinsurance contracts for General Re that the SEC later called shams. They let AIG add $500m to its loss reserves, answering analysts who had criticised a fall in its reserves, without transferring real risk. AIG restated them as deposits, and in February 2006 agreed to pay $800m to settle SEC fraud charges over these and other deals, within a settlement of more than $1.6bn.", src: "SEC press release 2006-19, February 2006; AIG Form 10-Q, 2005" },
+      market: { asOf: "October 2026", text: "Growing. Aon’s Q3 2026 overview describes buyers widening their options with captives, structured solutions, parametric products and other alternative risk transfer, helped by steady growth in multi-year capital from institutional investors.", src: "Aon, Global Insurance Market Insights, Q3 2026" },
+      local: ["Which structures our book writes (multi-year aggregate, reserve covers, parametric, captive or fronting), and which carriers accept each.", "Who tests risk transfer before a deal is bound, and how refunds and commutations flow through our commission."]
     }
   ];
 })();
