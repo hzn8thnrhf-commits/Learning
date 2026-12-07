@@ -20,16 +20,16 @@
     steps: [
       {
         h: "The components of a premium",
-        say: "The premium for a risk should reflect the cost it brings to the pool. It must provide for three things: the expected cost of **claims**; the **expenses** of the business, including brokerage; and a **return** on the capital that the risk requires.\n\nThe expected claims on the risk below are £60,000.",
+        say: "The premium for a risk should reflect the cost it brings to the pool. It must provide for three things: the expected cost of **claims**; the **expenses** of the business, including brokerage; and a **margin** that pays for the capital the risk requires. The margin is a share of the premium; the return on capital is that margin divided by the capital tied up, which is a different number.\n\nThe expected claims on the risk below are £60,000.",
         scene: (v) => {
           const prem = 60 / (1 - v.exp / 100 - v.mar / 100);
           return stats([["Expected claims", "£60k"], ["Premium needed", `£${num(prem, 0)}k`, "c1"], ["Claims ratio", pct(6000 / prem)]]) +
-            bars([{ label: "The premium", right: `£${num(prem, 0)}k`, segs: [[60, "c1", "Claims"], [prem * v.exp / 100, "c2", "Expenses"], [prem * v.mar / 100, "c3", "Return"]] }], { max: 160 });
+            bars([{ label: "The premium", right: `£${num(prem, 0)}k`, segs: [[60, "c1", "Claims"], [prem * v.exp / 100, "c2", "Expenses"], [prem * v.mar / 100, "c3", "Margin"]] }], { max: 160 });
         },
-        ctl: [{ k: "exp", label: "Expenses and brokerage", min: 20, max: 45, step: 1, fmt: pct }, { k: "mar", label: "Return on capital", min: 0, max: 15, step: 1, fmt: pct }],
-        live: (v) => `Expenses and return are percentages of the *premium*, so divide: £60k ÷ ${pct(100 - v.exp - v.mar)} = **£${num(60 / (1 - v.exp / 100 - v.mar / 100), 0)}k**. Simply adding ${pct(v.exp + v.mar)} to £60k would give £${num(60 * (1 + (v.exp + v.mar) / 100), 0)}k and leave the insurer short.`,
+        ctl: [{ k: "exp", label: "Expenses and brokerage", min: 20, max: 45, step: 1, fmt: pct }, { k: "mar", label: "Margin for capital", min: 0, max: 15, step: 1, fmt: pct }],
+        live: (v) => `Expenses and margin are percentages of the *premium*, so divide: £60k ÷ ${pct(100 - v.exp - v.mar)} = **£${num(60 / (1 - v.exp / 100 - v.mar / 100), 0)}k**. Simply adding ${pct(v.exp + v.mar)} to £60k would give £${num(60 * (1 + (v.exp + v.mar) / 100), 0)}k and leave the insurer short.`,
         goal: {
-          say: "Expenses and brokerage take 35%. Find the return on capital at which the premium is exactly double the expected claims.",
+          say: "Expenses and brokerage take 35%. Find the margin at which the premium is exactly double the expected claims.",
           test: (v) => v.exp === 35 && v.mar === 15,
           done: "15%. Half of every pound of premium never reaches a claim. That is not greed: it is brokerage, staff, systems, reinsurance and the cost of the capital that makes the promise worth having."
         }

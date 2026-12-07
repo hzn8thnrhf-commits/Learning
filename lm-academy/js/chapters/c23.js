@@ -37,7 +37,7 @@
       },
       {
         h: "Measures of average",
-        say: "“Average” has three distinct meanings. The **mean** is the total divided by the number of observations. The **median** is the middle value when the observations are ranked. The **mode** is the value that occurs most often.\n\nFor a symmetrical distribution the three coincide. Insurance losses are not symmetrical: they are **skewed**, with many small claims and a few very large ones. Of the seven claims shown, six are fixed; vary the seventh.",
+        say: "You know the **mean**, **median** and **mode**. In insurance they rarely agree, because losses are not symmetrical: they are **skewed**, with many small claims and a few very large ones. Of the seven claims shown, six are fixed; vary the seventh.",
         scene: (v) => {
           const all = [...BASE, v.big], s = all.slice().sort((x, y) => x - y), mean = all.reduce((a, b) => a + b, 0) / 7, med = s[3];
           return stats([["Mean", `£${num(mean, 0)}k`, mean > med * 1.5 ? "bad" : ""], ["Median", `£${med}k`, "c1"], ["Mode", "£30k"]]) +
@@ -53,7 +53,7 @@
       },
       {
         h: "Dispersion",
-        say: "An average describes the centre of a distribution and conveys nothing about its **dispersion**: the extent to which individual results depart from the centre. The usual measure of dispersion is the **standard deviation**.\n\nThe two books shown have each run for ten years, and each has an average claims ratio of 60%.",
+        say: "An average says nothing about **dispersion**, usually measured by the **standard deviation**, and in insurance dispersion decides how much capital a book needs.\n\nThe two books shown have each run for ten years, and each has an average claims ratio of 60%.",
         scene: (v) => {
           const a = BOOKS[v.book], worst = Math.max(...a);
           return stats([["Average", "60%"], ["Standard deviation", `${num(sd(a), 0)} points`, v.book ? "bad" : "good"], ["Worst year", pct(worst), worst > 65 ? "bad" : ""]]) +

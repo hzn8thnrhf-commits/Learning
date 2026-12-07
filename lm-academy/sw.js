@@ -1,11 +1,13 @@
 /* The Slip — offline support. Bump VERSION whenever app files change. */
-const VERSION = "the-slip-v12";
+const VERSION = "the-slip-v14";
 const SHELL = [
   "./",
   "index.html",
   "css/app.css",
   "js/glossary.js",
   "js/kit.js",
+  "js/chapters/g01.js",
+  "js/chapters/g02.js",
   "js/chapters/c01.js",
   "js/chapters/c02.js",
   "js/chapters/c03.js",
@@ -35,6 +37,10 @@ const SHELL = [
   "js/chapters/c27.js",
   "js/chapters/c28.js",
   "js/chapters/c29.js",
+  "js/extra.js",
+  "js/ref/teams.js",
+  "js/ref/classes.js",
+  "js/ref/kpis.js",
   "js/app.js",
   "manifest.webmanifest",
   "icons/icon.svg",

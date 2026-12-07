@@ -1,18 +1,24 @@
-/* The Slip — shell: contents, the step-by-step lesson player and the glossary. No framework, no build. */
+/* The Slip — shell: contents, the step-by-step lesson player, daily review, reference cards and the glossary. No framework, no build. */
 (() => {
   "use strict";
-  const { esc } = window.SLIP.kit;
+  const { esc, recap, stats } = window.SLIP.kit;
   const CH = window.SLIP.chapters;
+  const REF = window.SLIP_REF || { teams: [], classes: [], kpis: [] };
+  const EXTRA = window.SLIP.extra || {};
   const BY = Object.fromEntries(CH.map((c, i) => { c.n = i + 1; return [c.id, c]; }));
   const app = document.getElementById("app");
   const back = document.getElementById("backfab");
 
   /* ---- saved progress ---- */
   const KEY = "the-slip/v2";
-  const blank = () => ({ at: {}, done: {}, ans: {} });
+  const blank = () => ({ at: {}, done: {}, ans: {}, rev: {} });
   let S = blank();
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* private mode */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+  /* today as a whole number of local days, for scheduling review */
+  const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  const dayName = (n) => new Date(n * 864e5).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const hash = (str) => { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
 
   /* ---- text ---- */
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g, "$1<em>$2</em>");
@@ -20,20 +26,46 @@
   const call = (x, v) => (typeof x === "function" ? x(v) : x);
   const ICON = {
     back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', book: '<path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H18"/>'
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+    repeat: '<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
+    cards: '<rect x="3.5" y="6" width="12" height="15" rx="2"/><path d="M8 3h10.5a2 2 0 0 1 2 2v12.5"/>',
+    chart: '<path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/>',
+    chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+    book: '<path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H18"/>'
   };
   const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
   /* ---- chapter state: the numbers you set carry from step to step ---- */
   const VALS = {};
   const vals = (c) => VALS[c.id] || (VALS[c.id] = Object.assign({}, c.init || {}));
-  /* a chapter's learning objectives become its opening step; answers stay keyed to the chapter's own steps */
+  /* a situation to think through, and the two closing prompts */
+  const sitHTML = (k) => `<div class="sit"><p class="eyebrow">${esc(k.who || "The situation")}</p><div class="sit-t">${paras(k.sit)}</div>${k.nums ? stats(k.nums) : ""}</div>`;
+  const workHTML = (c) => [["Check how we do it here", c.local], ["Try it at work", c.work]].filter((x) => x[1] && x[1].length)
+    .map(([h, xs]) => `<div class="tw"><p class="eyebrow">${h}</p><ul>${xs.map((t) => `<li>${fmt(t)}</li>`).join("")}</ul></div>`).join("");
+  /* every chapter opens with its main points (its own summary if it has no separate list), and closes with
+     scenarios to think through and two ways to take it to work; answers stay keyed to the chapter's own steps */
   CH.forEach((c) => {
-    if (!c.aims || c.steps[0].isAims) return;
-    c.steps.unshift({ isAims: true, h: "What you should take from this chapter", say: (c.lead ? c.lead + "\n\n" : "") + "By the end you should be able to:", scene: () => `<ol class="k-recap k-aims">${c.aims.map((t) => `<li>${fmt(t)}</li>`).join("")}</ol>` });
+    const x = EXTRA[c.id] || {};
+    ["gist", "checks", "local", "work"].forEach((k) => { if (!c[k] && x[k]) c[k] = x[k]; });
+    if (c.steps[0] && c.steps[0].isOpen) return;
+    const sum = c.gist ? null : c.steps.find((s) => s.h === "Summary" && s.scene);
+    const pts = c.gist ? () => recap(c.gist) : sum ? sum.scene : null;
+    if (pts) {
+      c.$pre = 1;
+      c.steps.unshift({ isOpen: true, h: "In one minute", say: c.lead || "The chapter’s main points come first. The steps that follow show why each one holds.", scene: (v) => pts(v),
+        extra: c.aims ? `<div class="aims"><p class="eyebrow">By the end you should be able to</p><ul>${c.aims.map((t) => `<li>${fmt(t)}</li>`).join("")}</ul></div>` : "" });
+    } else if (c.aims) {
+      c.$pre = 1;
+      c.steps.unshift({ isOpen: true, h: "What you should take from this chapter", say: (c.lead ? c.lead + "\n\n" : "") + "The list shows what you should be able to do by the end.", scene: () => `<ol class="k-recap k-aims">${c.aims.map((t) => `<li><span>${fmt(t)}</span></li>`).join("")}</ol>` });
+    }
+    (c.checks || []).forEach((k, j, all) => c.steps.push({ isCheck: true, chk: k, h: all.length > 1 ? `Check yourself: ${j + 1} of ${all.length}` : "Check yourself", scene: () => sitHTML(k) }));
+    if ((c.local && c.local.length) || (c.work && c.work.length)) c.steps.push({ isWork: true, h: "Take it to work", say: "Practice differs between MGAs, so find out how yours does it. Then use the idea once, on your own book, while it is fresh.", scene: () => workHTML(c) });
   });
-  const ansKey = (c, i) => `${c.id}:${i - (c.aims ? 1 : 0)}`;
-  const view = (c, i) => Object.assign({}, vals(c), { $ans: S.ans[ansKey(c, i)], $done: S.ans[ansKey(c, i)] !== undefined, $goal: !!S.ans[ansKey(c, i) + "g"] });
+  const SHORT = { START: "Start here" };
+  const ansKey = (c, i) => `${c.id}:${i - (c.$pre || 0)}`;
+  /* a goal's key carries its version, so a reworked exercise is not shown as already solved */
+  const goalKey = (c, i) => ansKey(c, i) + "g" + ((c.steps[i] && c.steps[i].goal && c.steps[i].goal.v) || "");
+  const view = (c, i) => Object.assign({}, vals(c), { $ans: S.ans[ansKey(c, i)], $done: S.ans[ansKey(c, i)] !== undefined, $goal: !!S.ans[goalKey(c, i)] });
   /* answer options are shown in a shuffled order that is stable for each step, so position never gives the answer away */
   const optText = (o) => (Array.isArray(o) ? o[0] : o);
   const optNote = (o) => (Array.isArray(o) ? o[1] : "");
@@ -46,13 +78,36 @@
     return idx;
   }
 
+  /* ---- review: every question you answer comes back at growing intervals (1, 2, 4, 8, 16, 32 days) ---- */
+  const INT = [0, 1, 2, 4, 8, 16, 32];
+  const cid = (c, st) => `${c.id}~${hash((st.ask && st.ask.q) || (st.chk && st.chk.q) || st.h || "")}`;
+  const CARDS = {};
+  CH.forEach((c) => c.steps.forEach((st, i) => { if (st.ask || st.chk) CARDS[cid(c, st)] = { c, st, i }; }));
+  const enrol = (c, st) => { const id = cid(c, st); if (!S.rev[id]) S.rev[id] = { b: 1, due: today() + 1 }; };
+  const grade = (id, ok) => { const e = S.rev[id] || { b: 1 }; e.b = ok ? Math.min(e.b + 1, INT.length - 1) : 1; e.due = today() + INT[e.b]; S.rev[id] = e; save(); };
+  const dueIds = () => { const t = today(); return Object.keys(S.rev).filter((id) => CARDS[id] && S.rev[id].due <= t); };
+  /* questions answered before review existed join the deck, spread over the next few days */
+  (() => {
+    let n = 0; const t = today();
+    Object.values(CARDS).forEach(({ c, st, i }) => { const id = cid(c, st); if (!S.rev[id] && S.ans[ansKey(c, i)] !== undefined) S.rev[id] = { b: 1, due: t + (n++ % 5) }; });
+    if (n) save();
+  })();
+  function nextDue() {
+    const t = today(), later = Object.keys(S.rev).filter((id) => CARDS[id] && S.rev[id].due > t).map((id) => S.rev[id].due);
+    if (!later.length) return null;
+    const d = Math.min(...later);
+    return { day: d, n: later.filter((x) => x === d).length };
+  }
+
   /* ---- contents ---- */
   function nextUp() { return CH.find((c) => !S.done[c.id]) || CH[0]; }
   function viewHome() {
     const up = nextUp();
     const started = Object.keys(S.at).length > 0 || Object.keys(S.done).length > 0;
     const doneN = CH.filter((c) => S.done[c.id]).length;
-    const PARTS = { LM1: "London Market insurance essentials", LM2: "Principles and practices", LM3: "Underwriting principles", MGA: "Portfolio management for an MGA" };
+    const due = dueIds().length, nd = nextDue();
+    const revLine = due ? `${due} question${due === 1 ? "" : "s"} due today, about ${Math.max(2, Math.round(Math.min(due, 10) * 0.5))} minutes` : nd ? `Nothing due today. Next: ${dayName(nd.day)}` : "Questions you answer in chapters come back here";
+    const PARTS = { START: "How an MGA works: the field guide (pilot)", LM1: "London Market insurance essentials", LM2: "Principles and practices", LM3: "Underwriting principles", MGA: "Portfolio management for an MGA" };
     const row = (c) => {
       const at = S.at[c.id] || 0, done = !!S.done[c.id];
       const p = done ? 100 : Math.round((at / (c.steps.length - 1)) * 100);
@@ -68,20 +123,27 @@
       const cs = CH.filter((c) => c.part === p);
       if (!cs.length) return "";
       const d = cs.filter((c) => S.done[c.id]).length;
-      return `<section class="part"><h3><b>${p}</b><span>${PARTS[p]}</span><em>${d}/${cs.length}</em></h3>${cs.map(row).join("")}</section>`;
+      return `<section class="part"><h3><b>${SHORT[p] || p}</b><span>${PARTS[p]}</span><em>${d}/${cs.length}</em></h3>${cs.map(row).join("")}</section>`;
     }).join("");
     return `<div class="spread home">
       <header class="page cover"><div class="cover-in">
         <p class="eyebrow">London Market insurance</p>
         <h1>The Slip</h1>
-        <p class="lede">The LM1, LM2 and LM3 syllabuses, then an MGA’s portfolio. One idea per screen: you predict, then you see why.</p>
-        <a class="btn" href="#${up.id}">${started ? `Continue: ${esc(up.title)}` : "Start with LM1"}${icon("next")}</a>
+        <p class="lede">How an MGA and the London Market work, team by team. One idea per screen: you predict, then you see why.</p>
+        <a class="btn" href="#${up.id}">${started ? `Continue: ${esc(up.title)}` : "Start here"}${icon("next")}</a>
+        <div class="cover-acts">${due ? `<a class="btn-2" href="#review">${icon("repeat")}Review: ${due} due</a>` : ""}<a class="btn-2" href="#ref">${icon("cards")}Before a meeting</a></div>
         <p class="cover-foot">${doneN} of ${CH.length} chapters done</p>
       </div></header>
       <main class="page list"><div class="list-in">
         <h2 class="eyebrow">Contents</h2>
+        <section class="part"><h3><b>Reference</b><span>Read before a meeting</span></h3>
+          <a class="gloss-link" href="#ref">${icon("cards")}<span><b>Teams and classes</b><span>${REF.teams.length} teams and ${REF.classes.length} classes: what to ask, what a good answer sounds like</span></span>${icon("next")}</a>
+          <a class="gloss-link" href="#ref/kpis">${icon("chart")}<span><b>Measures</b><span>${REF.kpis.length} KPIs: formula, meaning, what to watch</span></span>${icon("next")}</a>
+          <a class="gloss-link" href="#ref/questions">${icon("chat")}<span><b>Question bank</b><span>Every question to ask, by team</span></span>${icon("next")}</a>
+          <a class="gloss-link" href="#review">${icon("repeat")}<span><b>Daily review</b><span>${revLine}</span></span>${icon("next")}</a>
+          <a class="gloss-link" href="#glossary">${icon("book")}<span><b>Glossary</b><span>${window.SLIP_DATA.glossary.length} terms, searchable</span></span>${icon("next")}</a>
+        </section>
         <nav class="chs">${rows}</nav>
-        <a class="gloss-link" href="#glossary">${icon("book")}<span><b>Glossary</b><span>${window.SLIP_DATA.glossary.length} terms, searchable</span></span>${icon("next")}</a>
         <p class="fine">Figures in the models are invented to teach, not market data. <button type="button" class="linkish" data-act="reset">Reset progress</button></p>
       </div></main>
     </div>`;
@@ -110,6 +172,13 @@
     if (!st.goal) return "";
     return `<div class="goal${v.$goal ? " met" : ""}" data-goal><span class="goal-k">${v.$goal ? "Done" : "Try this"}</span><p>${fmt(v.$goal ? st.goal.done : st.goal.say)}</p></div>`;
   }
+  /* a scenario: think first, then compare with a model answer and say how you did */
+  function checkBody(k, shown, rate, pre) {
+    return `<div class="chk"><p class="ask-q">${fmt(k.q)}</p>
+      ${shown ? `<div class="chk-a"><span class="goal-k">A model answer</span>${paras(k.a)}</div>
+        <div class="chk-rate"><span>How did you do?</span><div class="seg-ctl" role="group">${["I missed some", "I had the main points"].map((t, j) => `<button type="button" data-act="${pre}rate" data-j="${j}" aria-pressed="${rate === j}">${t}</button>`).join("")}</div></div>`
+      : `<button type="button" class="btn-2" data-act="${pre}reveal">Show a model answer</button>`}</div>`;
+  }
   const liveHTML = (st, v, where) => (st.live ? `<div class="live live-${where}" data-live>${paras(st.live(v))}</div>` : "");
   const stageHTML = (st, v) => (st.scene ? st.scene(v) : "");
 
@@ -119,16 +188,18 @@
     const st = c.steps[i];
     const v = view(c, i);
     const last = i === c.steps.length - 1;
-    const waiting = (st.ask && !v.$done) || (st.goal && !v.$goal);
+    const waiting = ((st.ask || st.isCheck) && !v.$done) || (st.goal && !v.$goal);
     const hideSay = false;
     return `<div class="spread lesson">
-      <section class="page stage-page"><div class="stage-top"><span class="eyebrow">${c.part} · ${esc(c.title)}</span></div>
+      <section class="page stage-page"><div class="stage-top"><span class="eyebrow">${SHORT[c.part] || c.part} · ${esc(c.title)}</span></div>
         <div class="stage-wrap"><div class="stage" id="stage">${stageHTML(st, v)}</div>${liveHTML(st, v, "stage")}</div></section>
       <section class="page talk-page">
         <div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="${c.steps.length}" aria-valuenow="${i + 1}" aria-label="Step ${i + 1} of ${c.steps.length}">${c.steps.map((_, j) => `<i class="${j < i ? "past" : j === i ? "now" : ""}"></i>`).join("")}</div>
         <div class="talk" id="talk">
           ${st.h ? `<h2>${fmt(st.h)}</h2>` : ""}
-          ${hideSay ? "" : `<div class="say">${paras(call(st.say, v))}</div>`}
+          ${hideSay || st.isCheck ? "" : `<div class="say">${paras(call(st.say, v))}</div>`}
+          ${st.extra ? call(st.extra, v) : ""}
+          ${st.isCheck ? checkBody(st.chk, v.$done, v.$ans, "") : ""}
           ${askHTML(c, i, st)}
           ${goalHTML(st, v)}
           ${controlsHTML(c, st, v)}
@@ -145,7 +216,7 @@
     const { c, i } = cur, st = c.steps[i];
     let v = view(c, i);
     if (st.goal && !v.$goal && st.goal.test(v)) {
-      S.ans[ansKey(c, i) + "g"] = 1; save(); v = view(c, i);
+      S.ans[goalKey(c, i)] = 1; save(); v = view(c, i);
       const g = document.querySelector("[data-goal]");
       if (g) g.outerHTML = goalHTML(st, v);
       const n = document.querySelector(".nav-n");
@@ -172,6 +243,131 @@
     render(delta > 0 ? "fwd" : "rev");
   }
 
+  /* ---- daily review: up to ten due questions, mixed across chapters ---- */
+  let R = null;
+  function startReview() {
+    const t = today(), by = {}, out = [];
+    dueIds().sort((a, b) => S.rev[a].due - S.rev[b].due || (hash(a + t) < hash(b + t) ? -1 : 1))
+      .forEach((id) => (by[CARDS[id].c.id] = by[CARDS[id].c.id] || []).push(id));
+    const qs = Object.values(by), want = Math.min(10, qs.reduce((a, q) => a + q.length, 0));
+    while (out.length < want) qs.forEach((q) => { if (q.length && out.length < want) out.push(q.shift()); });
+    R = { ids: out, k: 0, res: {}, day: t };
+  }
+  function reviewEnd() {
+    const n = R.ids.length, res = Object.values(R.res), right = res.filter((x) => x.ok).length;
+    const more = dueIds().length, nd = nextDue();
+    const after = more ? `${more} more ${more === 1 ? "is" : "are"} due.` : nd ? `Next review: ${dayName(nd.day)}, ${nd.n} question${nd.n === 1 ? "" : "s"}.` : "";
+    return `<div class="spread gloss">
+      <header class="page cover small"><div class="cover-in"><p class="eyebrow">Daily review</p><h1>${n ? "Done for today" : "Nothing due"}</h1>
+        <p class="lede">${n ? `${right} of ${res.length} right. ` : "Questions you answer in chapters come back here: the next day, then after two, four and eight days, and longer while you keep getting them right. "}${after}</p>
+        <div class="cover-acts">${more ? `<button type="button" class="btn" data-act="r-more">Review ${Math.min(10, more)} more${icon("next")}</button>` : ""}<a class="btn-2" href="#home">Contents</a></div>
+      </div></header>
+      <main class="page list"><div class="list-in">${n ? `<h2 class="eyebrow">What came back today</h2><ul class="k-check rv">${R.ids.map((id, j) => {
+        const { c, st } = CARDS[id], r = R.res[j];
+        return `<li class="${r && r.ok ? "" : "n"}"><span><b>${esc(c.title)}.</b> ${fmt((st.ask || st.chk).q)}</span></li>`;
+      }).join("")}</ul>` : ""}</div></main></div>`;
+  }
+  function viewReview() {
+    if (!R || R.day !== today()) startReview();
+    const n = R.ids.length;
+    if (R.k >= n) return reviewEnd();
+    const id = R.ids[R.k], { c, st, i } = CARDS[id], r = R.res[R.k] || {};
+    let scene = "";
+    try { scene = st.chk ? sitHTML(st.chk) : st.scene ? st.scene(Object.assign({}, c.init || {}, { $ans: undefined, $done: false, $goal: false })) : ""; } catch (e) { scene = ""; }
+    const answered = st.chk ? r.rate !== undefined : r.pick !== undefined;
+    const body = st.chk ? checkBody(st.chk, r.shown, r.rate, "r-") : `<div class="ask${answered ? " answered" : ""}"><p class="ask-q">${fmt(st.ask.q)}</p>
+      <div class="ask-opts">${order(c, i, st).map((j) => `<button type="button" data-act="r-pick" data-j="${j}"${answered ? " disabled" : ""} class="${answered && j === st.ask.a ? "right" : ""}${answered && j === r.pick && j !== st.ask.a ? "wrong" : ""}">${fmt(optText(st.ask.opts[j]))}</button>`).join("")}</div>
+      ${answered ? `<div class="ask-why">${r.pick !== st.ask.a && optNote(st.ask.opts[r.pick]) ? `<p class="ask-miss">${fmt(optNote(st.ask.opts[r.pick]))}</p>` : ""}<p><b>${r.pick === st.ask.a ? "Yes." : "Not quite."}</b> ${fmt(st.ask.why)}</p></div>` : ""}</div>`;
+    return `<div class="spread lesson review">
+      <section class="page stage-page"><div class="stage-top"><span class="eyebrow">Review · ${esc(c.title)}</span></div>
+        <div class="stage-wrap"><div class="stage" id="stage">${scene}</div></div></section>
+      <section class="page talk-page">
+        <div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${R.k + 1}" aria-label="Question ${R.k + 1} of ${n}">${R.ids.map((_, j) => `<i class="${j < R.k ? "past" : j === R.k ? "now" : ""}"></i>`).join("")}</div>
+        <div class="talk" id="talk"><h2>${st.chk ? "Think it through" : "From " + esc(c.title)}</h2>${body}</div>
+        <div class="nav"><button type="button" class="nav-b" data-act="r-home" aria-label="Back to contents">${icon("back")}</button>
+          <button type="button" class="nav-n${answered ? "" : " quiet"}" data-act="r-next">${answered ? (R.k === n - 1 ? "Finish" : "Next") : "Skip"}${icon(answered && R.k === n - 1 ? "check" : "next")}</button></div>
+      </section></div>`;
+  }
+
+  /* ---- reference: cards to read before a meeting ---- */
+  const TEAM = Object.fromEntries(REF.teams.map((t) => [t.id, t]));
+  const CLS = Object.fromEntries(REF.classes.map((k) => [k.id, k]));
+  const FAM = {};
+  REF.classes.forEach((k) => (FAM[k.family] = FAM[k.family] || []).push(k));
+  const qaHTML = (x, tag) => `<div class="qa">${tag ? `<p class="eyebrow">${esc(tag)}</p>` : ""}<p class="qa-q">${fmt(x.q)}</p><p><span>A good answer</span>${fmt(x.good)}</p><p><span>If not, ask</span>${fmt(x.next)}</p></div>`;
+  const sec = (h, inner) => (inner ? `<section class="rc-sec"><h3>${h}</h3>${inner}</section>` : "");
+  const ul = (xs) => (xs && xs.length ? `<ul class="rc-list">${xs.map((t) => `<li>${fmt(t)}</li>`).join("")}</ul>` : "");
+  const facts = (rows) => `<dl class="facts">${rows.filter((r) => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${fmt(v)}</dd></div>`).join("")}</dl>`;
+  const rrow = (href, b, sub) => `<a class="rrow" href="${href}"><b>${esc(b)}</b><span>${fmt(sub)}</span></a>`;
+  function viewRefHome() {
+    return `<div class="spread gloss">
+      <header class="page cover small ref"><div class="cover-in"><p class="eyebrow">Reference</p><h1>Before a meeting</h1>
+        <p class="lede">Pick who you are seeing. Each card gives their numbers, the questions to ask, what a good answer sounds like and the red flags.</p>
+        <div class="cover-acts"><a class="btn-2" href="#ref/kpis">${icon("chart")}Measures</a><a class="btn-2" href="#ref/questions">${icon("chat")}Question bank</a><a class="btn-2" href="#glossary">${icon("book")}Glossary</a></div>
+      </div></header>
+      <main class="page list"><div class="list-in">
+        <section class="part"><h3><b>Teams</b><span>Who owns what</span></h3>${REF.teams.map((t) => rrow(`#ref/team/${t.id}`, t.name, t.line)).join("")}</section>
+        ${Object.keys(FAM).map((f) => `<section class="part"><h3><b>${esc(f)}</b></h3>${FAM[f].map((k) => rrow(`#ref/class/${k.id}`, k.name, k.line)).join("")}</section>`).join("")}
+      </div></main></div>`;
+  }
+  function viewTeam(t) {
+    return `<div class="spread gloss">
+      <header class="page cover small ref"><div class="cover-in"><p class="eyebrow">Team</p><h1>${esc(t.name)}</h1><p class="lede">${fmt(t.line)}</p>
+        ${facts([["Owns", t.owns], ["Their numbers", t.numbers], ["Their year", t.year]])}
+      </div></header>
+      <main class="page list"><div class="list-in rc">
+        ${sec("What they need from you", ul(t.need))}
+        ${sec("What you need from them", ul(t.give))}
+        ${sec("Questions to ask", (t.questions || []).map((x) => qaHTML(x)).join(""))}
+        ${sec("Red flags", ul(t.flags))}
+        ${sec("Check how we do it here", ul(t.local))}
+      </div></main></div>`;
+  }
+  function viewClass(k) {
+    return `<div class="spread gloss">
+      <header class="page cover small ref"><div class="cover-in"><p class="eyebrow">${esc(k.family)}</p><h1>${esc(k.name)}</h1><p class="lede">${fmt(k.line)}</p>
+        ${facts([["Covers", k.covers], ["Priced on", k.priced], ["Losses come from", k.drivers], ["Exposure is controlled by", k.exposure], ["Claims take", k.tail]])}
+      </div></header>
+      <main class="page list"><div class="list-in rc">
+        ${sec("Watch in the numbers", ul(k.watch))}
+        ${sec("Questions to ask the underwriter", (k.questions || []).map((x) => qaHTML(x)).join(""))}
+        ${sec("Red flags", ul(k.flags))}
+        ${k.loss ? sec("A real loss", `<p class="rc-p">${fmt(k.loss.text)}</p>${k.loss.src ? `<p class="src">Source: ${esc(k.loss.src)}</p>` : ""}`) : ""}
+        ${k.market ? sec(`The market now <em>${esc(k.market.asOf)}</em>`, `<p class="rc-p">${fmt(k.market.text)}</p>${k.market.src ? `<p class="src">Source: ${esc(k.market.src)}</p>` : ""}`) : ""}
+        ${sec("Check how we do it here", ul(k.local))}
+      </div></main></div>`;
+  }
+  let kq = "";
+  const kpiList = () => {
+    const n = kq.trim().toLowerCase();
+    const xs = n ? REF.kpis.filter((k) => [k.term, k.formula, k.means, k.watch, k.area].join(" ").toLowerCase().includes(n)) : REF.kpis;
+    if (!xs.length) return `<p class="fine">Nothing matches “${esc(kq.trim())}”.</p>`;
+    const areas = [...new Set(xs.map((k) => k.area))];
+    return areas.map((a) => `<section class="part"><h3><b>${esc(a)}</b></h3><dl class="gl kp">${xs.filter((k) => k.area === a).map((k) => `<div><dt>${esc(k.term)}</dt>${k.formula ? `<dd class="kp-f">${fmt(k.formula)}</dd>` : ""}<dd>${fmt(k.means)}</dd>${k.watch ? `<dd class="kp-w"><b>Watch:</b> ${fmt(k.watch)}</dd>` : ""}</div>`).join("")}</dl></section>`).join("");
+  };
+  function viewKpis() {
+    return `<div class="spread gloss">
+      <header class="page cover small ref"><div class="cover-in"><p class="eyebrow">Reference</p><h1>Measures</h1>
+        <p class="lede">The numbers the teams argue about: how each is worked out, what it tells you and what to watch.</p>
+        <label class="search">${icon("search")}<input id="kq" type="search" placeholder="Search ${REF.kpis.length} measures" value="${esc(kq)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the measures"></label>
+      </div></header>
+      <main class="page list"><div class="list-in" id="kl">${kpiList()}</div></main></div>`;
+  }
+  let qf = "all";
+  const qList = () => {
+    const out = REF.teams.filter((t) => qf === "all" || qf === t.id).map((t) => `<section class="part"><h3><b>${esc(t.name)}</b></h3>${(t.questions || []).map((x) => qaHTML(x)).join("")}</section>`);
+    if (qf === "all" || qf === "uw") out.push(`<section class="part"><h3><b>Underwriters, class by class</b></h3>${REF.classes.map((k) => (k.questions || []).map((x) => qaHTML(x, k.name)).join("")).join("")}</section>`);
+    return out.join("");
+  };
+  function viewQuestions() {
+    return `<div class="spread gloss">
+      <header class="page cover small ref"><div class="cover-in"><p class="eyebrow">Reference</p><h1>Question bank</h1>
+        <p class="lede">Each question comes with what a good answer sounds like, and what to ask next if you do not get one.</p>
+        <div class="chips" role="group" aria-label="Team">${[["all", "All teams"], ...REF.teams.map((t) => [t.id, t.short || t.name])].map(([id, nm]) => `<button type="button" data-act="qf" data-v="${id}" aria-pressed="${qf === id}">${esc(nm)}</button>`).join("")}</div>
+      </div></header>
+      <main class="page list"><div class="list-in rc" id="ql">${qList()}</div></main></div>`;
+  }
+
   /* ---- glossary ---- */
   let gq = "";
   const GL = window.SLIP_DATA.glossary.map(([term, def]) => ({ term, def })).sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
@@ -192,22 +388,37 @@
   }
 
   /* ---- routing ---- */
+  let last = "";
   function render(dir) {
     const h = location.hash.replace(/^#/, "") || "home";
     let html, isLesson = false;
+    if (h === "review" && last !== "review" && R && R.k >= R.ids.length && dueIds().length) startReview();
     if (BY[h]) { html = viewChapter(BY[h]); isLesson = true; }
+    else if (h === "review") { cur = null; html = viewReview(); isLesson = R.k < R.ids.length; }
     else if (h === "glossary") { html = viewGlossary(); cur = null; }
+    else if (h === "ref") { html = viewRefHome(); cur = null; }
+    else if (h === "ref/kpis") { html = viewKpis(); cur = null; }
+    else if (h === "ref/questions") { html = viewQuestions(); cur = null; }
+    else if (h.startsWith("ref/team/") && TEAM[h.slice(9)]) { html = viewTeam(TEAM[h.slice(9)]); cur = null; }
+    else if (h.startsWith("ref/class/") && CLS[h.slice(10)]) { html = viewClass(CLS[h.slice(10)]); cur = null; }
     else { html = viewHome(); cur = null; }
+    last = h;
     app.innerHTML = html;
     app.dataset.dir = dir || "";
     document.body.classList.toggle("in-lesson", isLesson);
     back.hidden = h === "home" || !h;
-    back.setAttribute("href", "#home");
+    back.setAttribute("href", h.startsWith("ref/") ? "#ref" : "#home");
     window.scrollTo(0, 0);
     const talk = document.getElementById("talk");
     if (talk) talk.scrollTop = 0;
   }
   window.addEventListener("hashchange", () => render());
+  /* re-draw after an answer, keeping the answer in view */
+  function keep(sel) {
+    render();
+    const el = document.querySelector(sel || ".ask-why, .chk-a");
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
 
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-act]");
@@ -217,13 +428,34 @@
     else if (act === "prev") go(-1);
     else if (act === "answer" && cur) {
       const { c, i } = cur;
-      S.ans[ansKey(c, i)] = +t.dataset.j; save();
+      S.ans[ansKey(c, i)] = +t.dataset.j; enrol(c, c.steps[i]); save();
       const y = document.getElementById("talk").scrollTop;
       render();
       const talk = document.getElementById("talk");
       talk.scrollTop = y;
       const why = talk.querySelector(".ask-why");
       if (why && why.scrollIntoView) why.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else if (act === "reveal" && cur) {
+      const { c, i } = cur;
+      S.ans[ansKey(c, i)] = -1; enrol(c, c.steps[i]); save(); keep();
+    } else if (act === "rate" && cur) {
+      const { c, i } = cur;
+      S.ans[ansKey(c, i)] = +t.dataset.j; save(); keep(".chk-rate");
+    } else if (act === "r-pick" && R) {
+      const id = R.ids[R.k], j = +t.dataset.j, ok = j === CARDS[id].st.ask.a;
+      R.res[R.k] = { pick: j, ok }; grade(id, ok); keep();
+    } else if (act === "r-reveal" && R) {
+      R.res[R.k] = { shown: true }; keep();
+    } else if (act === "r-rate" && R) {
+      const ok = t.dataset.j === "1";
+      R.res[R.k] = { shown: true, rate: +t.dataset.j, ok }; grade(R.ids[R.k], ok); keep(".chk-rate");
+    } else if (act === "r-next" && R) { R.k++; render("fwd"); }
+    else if (act === "r-more") { startReview(); render("fwd"); }
+    else if (act === "r-home") { location.hash = "home"; }
+    else if (act === "qf") {
+      qf = t.dataset.v;
+      document.getElementById("ql").innerHTML = qList();
+      document.querySelectorAll('[data-act="qf"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === qf)));
     } else if (act === "opt" && cur) {
       vals(cur.c)[t.dataset.k] = +t.dataset.v;
       refreshStage();
@@ -235,6 +467,7 @@
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t.id === "gq") { gq = t.value; document.getElementById("gl").innerHTML = glossList(); return; }
+    if (t.id === "kq") { kq = t.value; document.getElementById("kl").innerHTML = kpiList(); return; }
     if (t.type === "range" && cur && t.dataset.k) { vals(cur.c)[t.dataset.k] = +t.value; refreshStage(); }
   });
   document.addEventListener("keydown", (e) => {
