@@ -169,7 +169,7 @@
       },
       {
         h: "The cost of capital",
-        say: "Investors require a return on the capital they provide: the **hurdle rate**, taken here as 10%. Since classes differ greatly in the capital they need for a given premium, the same combined ratio may be excellent in one class and inadequate in another.\n\nConsider £100m of premium. Profit includes £3m of investment income.",
+        say: "The **hurdle rate** works as it does anywhere; take it as 10%. The insurance point is that classes need very different amounts of capital for the same premium, so the same combined ratio can be excellent in one class and inadequate in another.\n\nConsider £100m of premium. Profit includes £3m of investment income.",
         scene: (v) => {
           const cap = KIND[v.kind][1], profit = 100 - v.cr + 3, roc = (profit / cap) * 100;
           return stats([["Profit", money(profit), profit < 0 ? "bad" : ""], ["Capital allocated", money(cap)], ["Return on capital", pct(roc, 1), roc < 10 ? "bad" : "good"]]) +
@@ -185,7 +185,7 @@
       },
       {
         h: "Leverage",
-        say: "The ratio of premium written to capital held is a firm’s underwriting **leverage**. Writing more premium on the same capital raises the return in a good year and the loss in a bad one, in equal proportion.\n\nSuppose a good year yields an underwriting margin of 6% of premium, and a bad year a loss of 10%.",
+        say: "An insurer’s **leverage** is premium written per pound of capital, and it cuts both ways as you would expect: more premium on the same capital lifts the return in a good year and deepens the loss in a bad one.\n\nSuppose a good year yields an underwriting margin of 6% of premium, and a bad year a loss of 10%.",
         scene: (v) => {
           const good = 6 * v.lev, badY = 10 * v.lev;
           return stats([["Premium per £1 of capital", `£${num(v.lev, 2)}`], ["Good year", `+${pct(good, 1)}`, "good"], ["Bad year", `−${pct(badY, 1)}`, badY >= 25 ? "bad" : ""]]) +

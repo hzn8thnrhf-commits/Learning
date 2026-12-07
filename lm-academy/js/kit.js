@@ -124,7 +124,11 @@ window.SLIP = window.SLIP || { chapters: [] };
       const dim = lit && !(lit.has(a) && lit.has(b));
       let d, lx, ly;
       const acx = A.x + A.w / 2, bcx = B.x + B.w / 2;
-      if (B.y >= A.y + A.h) {
+      if (opt.pts) {
+        d = "M" + opt.pts.map((p) => p.join(" ")).join("L");
+        const m = opt.pts[Math.floor((opt.pts.length - 1) / 2)], m2 = opt.pts[Math.floor(opt.pts.length / 2)];
+        lx = (m[0] + m2[0]) / 2; ly = (m[1] + m2[1]) / 2 - 7;
+      } else if (B.y >= A.y + A.h) {
         const y0 = A.y + A.h, y1 = B.y - 2, mid = (y0 + y1) / 2;
         d = Math.abs(acx - bcx) < 2 ? `M${acx} ${y0}V${y1}` : `M${acx} ${y0}V${mid}H${bcx}V${y1}`;
         lx = Math.abs(acx - bcx) < 2 ? acx : (acx + bcx) / 2; ly = mid;
@@ -133,17 +137,19 @@ window.SLIP = window.SLIP || { chapters: [] };
         d = Math.abs(acx - bcx) < 2 ? `M${acx} ${y0}V${y1}` : `M${acx} ${y0}V${mid}H${bcx}V${y1}`;
         lx = Math.abs(acx - bcx) < 2 ? acx : (acx + bcx) / 2; ly = mid;
       } else {
-        const right = B.x > A.x, y = A.y + A.h / 2 + (opt.dy || 0), y2 = B.y + B.h / 2 + (opt.dy || 0);
+        const right = B.x > A.x, y = opt.y0 !== undefined ? opt.y0 : A.y + A.h / 2 + (opt.dy || 0), y2 = opt.y1 !== undefined ? opt.y1 : B.y + B.h / 2 + (opt.dy || 0);
         const x0 = right ? A.x + A.w : A.x, x1 = right ? B.x - 2 : B.x + B.w + 2;
         d = `M${x0} ${y}L${x1} ${y2}`; lx = (x0 + x1) / 2; ly = (y + y2) / 2 - 7;
       }
       g += `<path class="p-edge${dim ? " dim" : ""}${opt.dash ? " dash" : ""}" d="${d}" marker-end="url(#arr)"/>`;
       if (label) g += `<text class="p-elab${dim ? " dim" : ""}" x="${lx}" y="${ly + 3.5}" text-anchor="middle">${esc(label)}</text>`;
     });
+    /* squeeze a label that would spill out of its box (widths estimated from the font size) */
+    const fit = (t, fs, k, w) => (String(t).length * fs * k > w - 8 ? ` textLength="${w - 8}" lengthAdjust="spacingAndGlyphs"` : "");
     o.nodes.forEach((raw) => {
       const n = N[raw.id];
       const dim = lit && !lit.has(n.id);
-      g += `<g class="p-node n-${n.tone || "plain"}${dim ? " dim" : ""}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9"/><text class="nl" x="${n.x + n.w / 2}" y="${n.y + (n.sub ? 18 : n.h / 2 + 4.5)}" text-anchor="middle">${esc(n.label)}</text>${n.sub ? `<text class="ns" x="${n.x + n.w / 2}" y="${n.y + 33}" text-anchor="middle">${esc(n.sub)}</text>` : ""}</g>`;
+      g += `<g class="p-node n-${n.tone || "plain"}${dim ? " dim" : ""}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9"/><text class="nl" x="${n.x + n.w / 2}" y="${n.mid && n.sub ? n.y + n.h / 2 - 3 : n.y + (n.sub ? 18 : n.h / 2 + 4.5)}" text-anchor="middle"${fit(n.label, 12.5, 0.56, n.w)}>${esc(n.label)}</text>${n.sub ? `<text class="ns" x="${n.x + n.w / 2}" y="${n.mid ? n.y + n.h / 2 + 12 : n.y + 33}" text-anchor="middle"${fit(n.sub, 10.5, 0.49, n.w)}>${esc(n.sub)}</text>` : ""}</g>`;
     });
     return `<div class="k-svg k-flow"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || "Diagram")}">${g}</svg></div>`;
   }
@@ -152,5 +158,7 @@ window.SLIP = window.SLIP || { chapters: [] };
   const recap = (items) => `<ol class="k-recap">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
   const big = (value, caption, tone) => `<div class="k-big${tone ? ` t-${tone}` : ""}"><b>${esc(value)}</b><span>${esc(caption)}</span></div>`;
 
-  window.SLIP.kit = { esc, num, money, pct, signed, stats, bars, wfall, cols, plot, flow, recap, big };
+  /* a question to ask, with what a good answer sounds like and what to ask next if you do not get one */
+  const qa = (x, tag) => `<div class="qa">${tag ? `<p class="eyebrow">${esc(tag)}</p>` : ""}<p class="qa-q">${esc(x.q)}</p><p><span>A good answer</span>${esc(x.good)}</p><p><span>If not, ask</span>${esc(x.next)}</p></div>`;
+  window.SLIP.kit = { esc, num, money, pct, signed, stats, bars, wfall, cols, plot, flow, recap, big, qa };
 })();

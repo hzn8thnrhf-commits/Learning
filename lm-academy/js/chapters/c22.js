@@ -19,7 +19,7 @@
     steps: [
       {
         h: "Financial and management accounts",
-        say: "**Financial accounts** are prepared for external users: investors, regulators, rating agencies, and brokers assessing security. They are drawn up in accordance with accounting standards and are audited.\n\n**Management accounts** are prepared for internal use. They are more detailed and more frequent, are analysed by class and by team, and take whatever form best serves the decisions to be made.",
+        say: "You will know the split: **financial accounts** are audited and follow accounting standards for outside readers, among them regulators, rating agencies and brokers judging security; **management accounts** are built for decisions.\n\nThe insurance twist is in how management accounts are cut: by class, underwriting year, broker and carrier. And an MGA reports two different things: its own results, and the results of the business it writes for its carriers.",
         scene: () => flow({
           h: 150,
           nodes: [
@@ -42,7 +42,7 @@
       },
       {
         h: "The balance sheet",
-        say: "The **balance sheet** states the insurer’s position at a single date: its **assets**, its **liabilities**, and the difference between them, which is the **equity** attributable to its owners.\n\nBy construction, assets equal liabilities plus equity. An insurer’s largest liability is its **technical provisions**: the amounts it expects to pay on business already written.",
+        say: "An insurer’s balance sheet works like any other; what differs is what sits on it. Its largest liability is its **technical provisions**: what it expects to pay on business already written. That is an estimate, not an invoice, so equity moves whenever the estimate does.",
         scene: () => bars([
           { label: "Assets", right: "£500m", segs: [[380, "c1", "Investments and cash"], [120, "soft1", "Owed by others"]] },
           { label: "Liabilities and equity", right: "£500m", segs: [[300, "c2", "Claims reserves"], [80, "soft2", "Unearned"], [120, "c3", "Equity"]] }
@@ -61,7 +61,7 @@
       },
       {
         h: "Profit and cash flow",
-        say: "The **income statement** reports profit or loss for a period. The **cash flow statement** reports the cash actually received and paid. For an insurer the two can diverge widely, since premium is received at the outset and claims may not be paid for years.",
+        say: "Profit and cash diverge in any business. In insurance the gap runs the opposite way to most: premium arrives at the start, and claims are paid over years.",
         scene: () => bars([
           { label: "Cash this year", right: "+£40m", segs: [[100, "c1", "Premium received"], [0.1, "none"]] },
           { label: "", right: "", segs: [[60, "c2", "Claims and costs paid so far"]] },
