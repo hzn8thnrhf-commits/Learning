@@ -2,7 +2,7 @@
 (() => {
   const { bars, flow, stats, recap, money, pct } = window.SLIP.kit;
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "security", part: "LM2",
     title: "Market security",
     blurb: "Solvency and its regulation, Lloyd’s chain of security, and the part played by rating agencies in a broker’s choice of insurer.",

@@ -7,7 +7,7 @@
     return { rep, pay, paid: 60 * pay(v.t), inc: 60 * rep(v.t) };
   };
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "underwriting", part: "LM2",
     title: "Underwriting",
     blurb: "Line size, premium calculation, probable maximum loss, the estimation of unpaid claims, and the closing of a Lloyd’s year of account.",

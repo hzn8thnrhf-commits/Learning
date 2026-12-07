@@ -16,7 +16,7 @@
     ["Exclusion", "Not a promise by the insured at all. It carves a peril or situation out of the cover, such as war or wear and tear."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "conduct", part: "LM2",
     title: "Conduct of business",
     blurb: "Quotation and disclosure, the Market Reform Contract, contract certainty, the classification of policy terms, and termination.",

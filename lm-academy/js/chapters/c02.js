@@ -2,7 +2,7 @@
 (() => {
   const { bars, flow, stats, recap, money, pct } = window.SLIP.kit;
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "principles", part: "LM1",
     title: "The contract and its principles",
     blurb: "The elements of a valid contract, and the principles peculiar to insurance: insurable interest, good faith, proximate cause, indemnity, contribution and subrogation.",

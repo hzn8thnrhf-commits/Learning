@@ -11,7 +11,7 @@
     });
   };
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "reinsurance", part: "LM2",
     title: "Reinsurance methods",
     blurb: "Facultative and treaty, proportional and excess of loss: what each is for, and how recoveries under each are calculated.",

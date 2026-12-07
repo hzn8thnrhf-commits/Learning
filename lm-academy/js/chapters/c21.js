@@ -3,7 +3,7 @@
   const { bars, flow, stats, recap, wfall, money, pct, num } = window.SLIP.kit;
   const YEAR = [["A quiet year", 3, 0], ["An average year", 10, 8], ["A catastrophe year", 16, 40]];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "planning", part: "LM3",
     title: "Building the business plan",
     blurb: "The construction of a premium and loss ratio plan, the passage from gross to net, approval at Lloyd’s, and the monitoring and remediation that follow.",

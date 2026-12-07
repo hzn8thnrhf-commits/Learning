@@ -2,7 +2,7 @@
 (() => {
   const { bars, flow, stats, recap, pct, num } = window.SLIP.kit;
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "intermediaries", part: "LM2",
     title: "Intermediaries",
     blurb: "The chain of intermediaries, the duties of agent and principal, client money and risk transfer, and how intermediaries are paid and regulated.",

@@ -4,7 +4,7 @@
   const YEARS = [[2021, 300, 80], [2022, 420, 90], [2023, 250, 100], [2024, 510, 110], [2025, 380, 120]];
   const FLEET = [5, 20, 50, 100, 250, 500, 1000, 2500];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "pricing", part: "LM3",
     title: "Pricing a risk",
     blurb: "The components of a premium, experience and exposure rating, burning cost and triangulation, and the measurement of price adequacy.",

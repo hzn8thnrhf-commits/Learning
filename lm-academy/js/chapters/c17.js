@@ -9,7 +9,7 @@
     ["Remuneration", "Pay that supports long-term success, not short-term gambles."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "framework", part: "LM3",
     title: "The market framework",
     blurb: "London as a global market: its sources of capital, its regulation since the UK left the EU, and the governance of the firms within it.",

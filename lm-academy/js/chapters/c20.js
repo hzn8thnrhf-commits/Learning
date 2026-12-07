@@ -17,7 +17,7 @@
     ["Rating agency capital", "The amount an agency’s model requires for the rating the firm wishes to hold. Since brokers set minimum ratings, this is often the constraint that binds in practice."]
   ];
 
-  window.SLIP.chapters.push({
+  window.SLIP.lib.push({
     id: "capital", part: "LM3",
     title: "Capital",
     blurb: "What capital is for, how much is required and by whom, what it costs, and how it is set at Lloyd’s.",
