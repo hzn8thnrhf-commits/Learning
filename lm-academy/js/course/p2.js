@@ -7,28 +7,29 @@
 
   SL.part({ id: "2", label: "Part 2", title: "Underwriting", sub: "Talking to underwriters: the classes, how a risk is decided and priced, and the cycle that moves the price." });
 
-  /* ---- 2.1: the six families ---- */
+  /* ---- 2.1: the seven families ---- */
   const FAM = [
     { n: "Property", f: "Property", drives: "Natural catastrophe, plus large fires and explosions.", control: "Catastrophe models by peril and zone; disaster scenarios.", tail: "Mostly short, but catastrophe claims creep for years.", watch: "Most of it renews on 1 January; treaty premium is a deposit adjusted later; retro can be hit by one event several times over." },
     { n: "Engineering and energy", f: "Engineering and energy", drives: "Large single losses; windstorm for offshore energy.", control: "Limits per risk; catastrophe models offshore.", tail: "Medium.", watch: "Construction policies run for the whole build, so premium is earned over years; a few losses decide the year." },
     { n: "Marine", f: "Marine", drives: "Accumulations in ports and warehouses, collisions, large single losses.", control: "Port and zone accumulations; scenarios.", tail: "Short for cargo, long for liability.", watch: "What sits in one port at one time is hard to see from bordereaux." },
     { n: "Aerospace", f: "Aerospace", drives: "Rare, very large losses; war; for space, launch and in-orbit failure.", control: "Limits per risk and per event; war aggregates.", tail: "Hull short; liability long.", watch: "Few risks and big lines: one loss can take a year’s premium." },
     { n: "Political, violence and credit", f: "Political, violence and credit", drives: "Wars, sanctions, government action, insolvencies, the credit cycle.", control: "Limits by country and by obligor, not catastrophe models.", tail: "Long, with waiting periods and recoveries after payment.", watch: "Losses cluster when the economy turns; reserves net of recoveries need challenge." },
-    { n: "Specialty", f: "Specialty", drives: "Cancelled events, contamination, cyber attacks and outages.", control: "Event scenarios; aggregate limits; war and infrastructure exclusions.", tail: "Short to medium.", watch: "A pandemic or a cyber event can hit many insureds at once, breaking the usual assumption that risks are independent." }
+    { n: "Specialty", f: "Specialty", drives: "Cancelled events, contamination, cyber attacks and outages.", control: "Event scenarios; aggregate limits; war and infrastructure exclusions.", tail: "Short to medium.", watch: "A pandemic or a cyber event can hit many insureds at once, breaking the usual assumption that risks are independent." },
+    { n: "Alternative risk transfer", f: "Alternative risk transfer", drives: "A client’s own losses running above plan, old reserves deteriorating, or a measured trigger such as wind speed being reached.", control: "An aggregate limit and loss caps on each deal; collateral from counterparties; parametric triggers checked against the catastrophe book.", tail: "Depends on the structure: weeks for parametric, many years for covers on past years’ reserves.", watch: "Whether each deal transfers enough risk to count as insurance; premium handed back through experience accounts; results judged over the whole term." }
   ];
   const famClasses = (f) => CLASSES().filter((k) => k.family === f);
   /* share of the ultimate cost paid by the end of each year: illustrative shapes only */
-  const TAIL = [[45, 80, 92, 97, 99, 100, 100, 100], [25, 55, 75, 88, 95, 98, 99, 100], [35, 65, 82, 91, 96, 98, 99, 100], [30, 55, 70, 80, 88, 93, 96, 98], [15, 45, 70, 85, 93, 97, 99, 100], [55, 85, 94, 98, 100, 100, 100, 100]];
+  const TAIL = [[45, 80, 92, 97, 99, 100, 100, 100], [25, 55, 75, 88, 95, 98, 99, 100], [35, 65, 82, 91, 96, 98, 99, 100], [30, 55, 70, 80, 88, 93, 96, 98], [15, 45, 70, 85, 93, 97, 99, 100], [55, 85, 94, 98, 100, 100, 100, 100], [10, 35, 55, 70, 80, 88, 94, 97]];
   /* how each family’s loss ratio is typically made up: illustrative */
-  const MIX = [[25, 15, 20], [15, 30, 10], [30, 20, 5], [10, 45, 0], [5, 35, 20], [20, 20, 15]];
+  const MIX = [[25, 15, 20], [15, 30, 10], [30, 20, 5], [10, 45, 0], [5, 35, 20], [20, 20, 15], [30, 15, 25]];
 
   SL.chapter({
     id: "class-families", part: "2", num: "2.1", teams: ["UW", "EM", "C&R"],
     title: "Classes of business",
-    blurb: "Your fifteen classes in six families: what drives their losses, how long claims take, and what premium is charged on.",
-    lead: "Your MGA writes fifteen classes. They fall into six families, and the family explains most of what a finance partner sees: how volatile the class is, how long its claims take and how its exposure is controlled.",
+    blurb: "Your fifteen classes in seven families: what drives their losses, how long claims take, and what premium is charged on.",
+    lead: "Your MGA writes fifteen classes. They fall into seven families, and the family explains most of what a finance partner sees: how volatile the class is, how long its claims take and how its exposure is controlled.",
     gist: [
-      "The market still speaks of marine, aviation and non-marine. Your fifteen classes are easier to understand in six families: property, engineering and energy, marine, aerospace, political risk and credit, and specialty.",
+      "The market still speaks of marine, aviation and non-marine. Your fifteen classes are easier to understand in seven families: property, engineering and energy, marine, aerospace, political risk and credit, specialty, and alternative risk transfer.",
       "Families differ in what drives their losses: everyday claims, a few large losses, or one event hitting many risks at once.",
       "They differ in how long claims take. The longer the tail, the more of the result is still an estimate, and the more it can move.",
       "Each class charges premium on its own base: values, limits, turnover or contract price. Rate change is measured per unit of that base."
@@ -41,7 +42,7 @@
     ],
     init: { fam: 0, tf: 4, mf: 3, pf: 0 },
     steps: [
-      { h: "Three markets, six families", say: "London still divides its business into **marine**, **aviation** and **non-marine**, a split that reflects the market’s history more than how risks behave.\n\nFor a finance partner the six families below are more useful: classes in the same family lose money in the same way, are controlled the same way, and take about as long to settle. Pick a family. The names link to each class card.",
+      { h: "Three markets, seven families", $key: "class-families/three-markets-six-families", say: "London still divides its business into **marine**, **aviation** and **non-marine**, a split that reflects the market’s history more than how risks behave.\n\nFor a finance partner the seven families below are more useful: classes in the same family lose money in the same way, are controlled the same way, and take about as long to settle. Pick a family. The names link to each class card.",
         ctl: [{ k: "fam", label: "Family", opts: FAM.map((f) => f.n) }],
         scene: (v) => { const f = FAM[v.fam], cs = famClasses(f.f);
           return `<div class="k-card"><p class="eyebrow">${esc(f.n)}</p>${cs.length ? `<p class="k-links">${cs.map((k) => `<a href="#ref/class/${k.id}">${esc(k.name)}</a>`).join("")}</p>` : ""}<dl class="k-moves"><div><dt>Losses come from</dt><dd>${fmt(f.drives)}</dd></div><div><dt>Exposure is controlled by</dt><dd>${fmt(f.control)}</dd></div><div><dt>Claims take</dt><dd>${fmt(f.tail)}</dd></div><div><dt>Finance watch-point</dt><dd>${fmt(f.watch)}</dd></div></dl></div>`; },
@@ -54,10 +55,10 @@
           series: TAIL.map((t, j) => ({ pts: t.map((y, i) => [i + 1, y]), tone: j === v.tf ? "c1" : "ink", dash: j !== v.tf })), refs: [{ y: 50, label: "Half paid", left: true }],
           dots: [{ x: 2, y: TAIL[v.tf][1], label: `${TAIL[v.tf][1]}% after two years` }] }),
         live: (v) => `**${FAM[v.tf].n}:** ${TAIL[v.tf][1]}% of the final cost is paid after two years; ${100 - TAIL[v.tf][1]}% is still reserve.`,
-        goal: { say: "Find the family where less than half the final cost is paid after two years.", test: (v) => TAIL[v.tf][1] < 50, done: "Political risk and credit: waiting periods delay payment, and recoveries come back years later, so the early figures say little about the final result." } },
+        goal: { say: "Find a family where less than half the final cost is paid after two years.", test: (v) => TAIL[v.tf][1] < 50, done: "Two families qualify. In political risk and credit, waiting periods delay payment and recoveries come back years later. In alternative risk transfer, aggregate retentions and covers on past years’ reserves pay late. In both, the early figures say little about the final result." } },
       { h: "What drives the losses", say: "A loss ratio is made of three kinds of loss, and plans and reserves treat each separately. **Attritional** losses are the steady flow of ordinary claims. **Large** losses are individual claims above a threshold. **Catastrophe** losses come from one event hitting many risks: a hurricane, or in political and specialty classes a war, a recession, a pandemic or a cyber outage.\n\nThe mix decides how predictable a class is. Attritional losses are stable; large and catastrophe losses are not. Figures are illustrative.",
         ctl: [{ k: "mf", label: "Family", opts: FAM.map((f) => f.n) }],
-        scene: (v) => bars(FAM.map((f, j) => ({ label: f.n, right: `${MIX[j][0] + MIX[j][1] + MIX[j][2]}%`, segs: [[MIX[j][0], j === v.mf ? "c1" : "soft1"], [MIX[j][1], j === v.mf ? "c2" : "soft2"], [MIX[j][2], j === v.mf ? "bad" : "idle"]] })), { max: 66, legend: [["c1", "Attritional"], ["c2", "Large"], ["bad", "Catastrophe or systemic"]] }),
+        scene: (v) => bars(FAM.map((f, j) => ({ label: f.n, right: `${MIX[j][0] + MIX[j][1] + MIX[j][2]}%`, segs: [[MIX[j][0], j === v.mf ? "c1" : "soft1"], [MIX[j][1], j === v.mf ? "c2" : "soft2"], [MIX[j][2], j === v.mf ? "bad" : "idle"]] })), { max: 74, legend: [["c1", "Attritional"], ["c2", "Large"], ["bad", "Catastrophe or systemic"]] }),
         live: (v) => { const m = MIX[v.mf], t = m[0] + m[1] + m[2]; return `**${FAM[v.mf].n}:** ${pct((m[1] + m[2]) / t * 100)} of the expected loss ratio comes from large and catastrophe losses, which do not arrive evenly.`; },
         ask: { q: "In which family will one year’s result depend most on a few large losses?", opts: ["Property", "Marine", "Aerospace", "Specialty"], a: 2,
           why: "Few risks and large lines: a single aircraft or satellite loss can take a year’s premium, so the attritional part tells you little." } },
@@ -71,7 +72,7 @@
       ["Loss ratio by class", "Swings most where a few large losses or one event decide the year: aerospace, energy, political risk."],
       ["Reserves (IBNR)", "Largest against premium in the long-tail families, where most of the final cost is still an estimate."],
       ["Catastrophe load", "Property and marine carry natural catastrophe; political, credit and specialty carry systemic events such as war, recession, pandemic or a cyber outage."],
-      ["Premium timing", "Treaty premium is a deposit adjusted later; construction premium is earned over the build."]
+      ["Premium timing", "Treaty premium is a deposit adjusted later; construction premium is earned over the build; structured deals may hand part of the premium back through an experience account."]
     ],
     links: [
       ["UW", "Each underwriter thinks in their class’s premium base and loss drivers."],

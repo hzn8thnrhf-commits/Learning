@@ -1,5 +1,5 @@
 /* The Slip — offline support. Bump VERSION whenever app files change. */
-const VERSION = "the-slip-v15";
+const VERSION = "the-slip-v16";
 const SHELL = [
   "./",
   "index.html",
